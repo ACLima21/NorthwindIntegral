@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict lgtZcM5aC0b76swOZc4bIhmnTUXQKjo4qKsP12t1fGslKdjnSKtNwUbr9g0Xphb
+\restrict KxTzQ2m7th9EXQdq5dhF5tckeeecq0dRqrtAQgTKaG5hPwWXX3aIlnsAZ5JbKvb
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -369,14 +369,14 @@ COPY public."__EFMigrationsHistory" ("MigrationId", "ProductVersion") FROM stdin
 --
 
 COPY public.categories (category_id, category_name, description, picture) FROM stdin;
-1	Beverages	Soft drinks, coffees, teas, beers, and ales	\\x
 2	Condiments	Sweet and savory sauces, relishes, spreads, and seasonings	\\x
-3	Confections	Desserts, candies, and sweet breads	\\x
 4	Dairy Products	Cheeses	\\x
 5	Grains/Cereals	Breads, crackers, pasta, and cereal	\\x
 6	Meat/Poultry	Prepared meats	\\x
 7	Produce	Dried fruit and bean curd	\\x
 8	Seafood	Seaweed and fish	\\x
+1	Beverages	Soft drinks, coffees, teas, beers, and ales	\\x
+3	Confections	Sweet products	\\x
 \.
 
 
@@ -3826,56 +3826,56 @@ COPY public.us_states (state_id, state_name, state_abbr, state_region) FROM stdi
 -- Name: categories_category_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.categories_category_id_seq', 1, false);
+SELECT pg_catalog.setval('public.categories_category_id_seq', 9, false);
 
 
 --
 -- Name: employees_employee_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.employees_employee_id_seq', 1, false);
+SELECT pg_catalog.setval('public.employees_employee_id_seq', 10, false);
 
 
 --
 -- Name: orders_order_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.orders_order_id_seq', 1, false);
+SELECT pg_catalog.setval('public.orders_order_id_seq', 11078, false);
 
 
 --
 -- Name: products_product_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.products_product_id_seq', 1, false);
+SELECT pg_catalog.setval('public.products_product_id_seq', 78, false);
 
 
 --
 -- Name: region_region_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.region_region_id_seq', 1, false);
+SELECT pg_catalog.setval('public.region_region_id_seq', 5, false);
 
 
 --
 -- Name: shippers_shipper_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.shippers_shipper_id_seq', 1, false);
+SELECT pg_catalog.setval('public.shippers_shipper_id_seq', 7, false);
 
 
 --
 -- Name: suppliers_supplier_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.suppliers_supplier_id_seq', 1, false);
+SELECT pg_catalog.setval('public.suppliers_supplier_id_seq', 30, false);
 
 
 --
 -- Name: us_states_state_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.us_states_state_id_seq', 1, false);
+SELECT pg_catalog.setval('public.us_states_state_id_seq', 52, false);
 
 
 --
@@ -4137,5 +4137,5 @@ ALTER TABLE ONLY public.territories
 -- PostgreSQL database dump complete
 --
 
-\unrestrict lgtZcM5aC0b76swOZc4bIhmnTUXQKjo4qKsP12t1fGslKdjnSKtNwUbr9g0Xphb
+\unrestrict KxTzQ2m7th9EXQdq5dhF5tckeeecq0dRqrtAQgTKaG5hPwWXX3aIlnsAZ5JbKvb
 
