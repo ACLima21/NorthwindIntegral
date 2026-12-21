@@ -4,6 +4,14 @@
     ViewData["Title"] = "Index";
 }
 
+@if (TempData["NotificationWarning"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @TempData["NotificationWarning"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 <h1>Index</h1>
 
 <p>

@@ -50,4 +50,17 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="/lib/qrcode/qrcode.min.js"></script>
+    <script>
+        (function () {
+            var url = document.getElementById("qrCodeData").getAttribute("data-url");
+            if (url) {
+                new QRCode(document.getElementById("qrCode"), {
+                    text: url,
+                    width: 200,
+                    height: 200
+                });
+            }
+        })();
+    </script>
 }

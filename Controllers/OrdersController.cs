@@ -7,16 +7,24 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindWeb.Data;
 using NorthwindWeb.Models;
+using NorthwindWeb.Services;
 
 namespace NorthwindWeb.Controllers
 {
     public class OrdersController : Controller
     {
         private readonly NorthwindContext _context;
+        private readonly IOrderNotificationService _orderNotification;
+        private readonly ILogger<OrdersController> _logger;
 
-        public OrdersController(NorthwindContext context)
+        public OrdersController(
+            NorthwindContext context,
+            IOrderNotificationService orderNotification,
+            ILogger<OrdersController> logger)
         {
             _context = context;
+            _orderNotification = orderNotification;
+            _logger = logger;
         }
 
         // GET: Orders
@@ -146,6 +154,18 @@ ViewBag.Reporte = reporte
             {
                 _context.Add(order);
                 await _context.SaveChangesAsync();
+
+                // Notificación por correo — el pedido ya fue guardado; un fallo SMTP no lo cancela.
+                try
+                {
+                    await _orderNotification.SendOrderCreatedAsync(order);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "No se pudo enviar la notificación del pedido {OrderId}.", order.OrderId);
+                    TempData["NotificationWarning"] = "Pedido registrado, pero no se pudo enviar la notificación por correo.";
+                }
+
                 return RedirectToAction(nameof(Index));
             }
             ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CompanyName", order.CustomerId);

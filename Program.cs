@@ -10,8 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// MVC
-builder.Services.AddControllersWithViews();
+// MVC + Razor Pages
+builder.Services.AddRazorPages();
 
 // Database First: DbContext generado desde Northwind
 builder.Services.AddDbContext<NorthwindContext>(options =>
@@ -20,20 +20,34 @@ builder.Services.AddDbContext<NorthwindContext>(options =>
     )
 );
 
-// Después del registro existente de NorthwindContext y MVC:
-/*Se debe instalar este paquete para que valga:
-dotnet add package Microsoft.AspNetCore.Identity.UI --version 10.0.0*/
-builder.Services.AddRazorPages();
+// Identity DbContext
 builder.Services.AddDbContext<ApplicationIdentityContext>(options =>
     options.UseNpgsql(builder.Configuration
         .GetConnectionString("NorthwindIdentity")));
 
+// Google OAuth — credentials must be supplied via user-secrets (never in appsettings.json)
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"]
+    ?? throw new InvalidOperationException(
+        "Falta Authentication:Google:ClientId en configuración o user-secrets.");
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]
+    ?? throw new InvalidOperationException(
+        "Falta Authentication:Google:ClientSecret en configuración o user-secrets.");
+
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = true; // clases 1 y 2
+    options.SignIn.RequireConfirmedAccount = true;
 })
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationIdentityContext>();
+
+// Google is registered separately so the IdentityBuilder chain stays clean
+builder.Services.AddAuthentication()
+    .AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        // CallbackPath stays at default: /signin-google
+    });
 
 //Configuración del servicio de correo eletrónico
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();

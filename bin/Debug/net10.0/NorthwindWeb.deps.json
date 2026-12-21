@@ -9,6 +9,7 @@
       "NorthwindWeb/1.0.0": {
         "dependencies": {
           "MailKit": "5.0.0",
+          "Microsoft.AspNetCore.Authentication.Google": "10.0.0",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "10.0.3",
           "Microsoft.AspNetCore.Identity.UI": "10.0.3",
           "Microsoft.EntityFrameworkCore.Design": "10.0.15",
@@ -567,6 +568,14 @@
           "lib/net10.0/MailKit.dll": {
             "assemblyVersion": "5.0.0.0",
             "fileVersion": "5.0.0.0"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Authentication.Google/10.0.0": {
+        "runtime": {
+          "lib/net10.0/Microsoft.AspNetCore.Authentication.Google.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.25.52411"
           }
         }
       },
@@ -2001,6 +2010,13 @@
       "sha512": "sha512-PG6hnsklTzd/iK9A6j03OxDOas9mh8zOBkbPzcsLmFOODE8Hw3HTy7HAKiJvVHXNpKc3/KMVG/4QvOAKCBbGhA==",
       "path": "mailkit/5.0.0",
       "hashPath": "mailkit.5.0.0.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Authentication.Google/10.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-EVpdUZGl7pVeJcQatS+yx5YE2x+lW9ZXO3iG6r9okTcE7XlEimBKW40n8BXk38/lfJ1lRcq4Hv3cWCj5cr32Kw==",
+      "path": "microsoft.aspnetcore.authentication.google/10.0.0",
+      "hashPath": "microsoft.aspnetcore.authentication.google.10.0.0.nupkg.sha512"
     },
     "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.3": {
       "type": "package",

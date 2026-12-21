@@ -369,3 +369,6 @@
 /home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/obj/Debug/net10.0/NorthwindWeb.pdb
 /home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/obj/Debug/net10.0/NorthwindWeb.genruntimeconfig.cache
 /home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/obj/Debug/net10.0/ref/NorthwindWeb.dll
+/home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/bin/Debug/net10.0/Services/EmailTemplates/PedidoCreado.html
+/home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/bin/Debug/net10.0/Microsoft.AspNetCore.Authentication.Google.dll
+/home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/obj/Debug/net10.0/compressed/l0542wjh5f-{0}-h5gslb8p3n-h5gslb8p3n.gz
