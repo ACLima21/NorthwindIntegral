@@ -1,0 +1,133 @@
+@model IEnumerable<NorthwindWeb.Models.Product>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    @if(User.IsInRole("Adminitrador") || User.IsInRole("Vendedor"))
+    {
+        <a asp-action="Create">Productito nuevo</a>   
+    }
+</p>
+
+@* Indicadores numéricos (ejercicio 31) *@
+@if (ViewBag.TotalProductos != null)
+{
+    <div class="row mb-3">
+        <div class="col"><strong>Total de productos:</strong> @ViewBag.TotalProductos</div>
+        <div class="col"><strong>Con stock:</strong> @ViewBag.ConStock</div>
+        <div class="col"><strong>Precio mayor a 30:</strong> @ViewBag.PrecioMayor30</div>
+    </div>
+}
+
+@* Registros omitidos por la paginación (ejercicio 27) *@
+@if (ViewBag.Omitidos != null)
+{
+    <p class="text-muted">Registros omitidos: @ViewBag.Omitidos</p>
+}
+
+@* Reporte genérico: lista de cadenas (ejercicios 32 a 50) *@
+@if (ViewBag.Reporte != null)
+{
+    <h5>Reporte</h5>
+    <ul class="list-group mb-4">
+        @foreach (var fila in (IEnumerable<string>)ViewBag.Reporte)
+        {
+            <li class="list-group-item">@fila</li>
+        }
+    </ul>
+}
+
+@* Ranking de proveedores (ejercicio 33) *@
+@if (ViewBag.TopProveedores != null)
+{
+    <h5>Proveedores con más productos</h5>
+    <ul class="list-group mb-4">
+        @foreach (var fila in (IEnumerable<string>)ViewBag.TopProveedores)
+        {
+            <li class="list-group-item">@fila</li>
+        }
+    </ul>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ProductName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.QuantityPerUnit)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.UnitPrice)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.UnitsInStock)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.UnitsOnOrder)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReorderLevel)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Discontinued)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Category)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Supplier)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ProductName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.QuantityPerUnit)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.UnitPrice)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.UnitsInStock)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.UnitsOnOrder)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ReorderLevel)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Discontinued)
+            </td>
+            <td>
+                @item.Category?.CategoryName
+            </td>
+            <td>
+                @item.Supplier?.CompanyName
+            </td>
+            <td>
+                @if(User.IsInRole("Adminitrador") || User.IsInRole("Vendedor"))
+                {
+                    <a asp-action="Edit" asp-route-id="@item.ProductId">Edit</a>
+                }
+                @if(User.IsInRole("Adminitrador"))
+                {
+                    <a asp-action="Delete" asp-route-id="@item.ProductId">Delete</a>
+                }
+                <a asp-action="Details" asp-route-id="@item.ProductId">Details</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
