@@ -1,0 +1,31 @@
+## .gitignore para proyecto ASP.NET Core (.NET 10)
+
+# Artefactos de compilación
+bin/
+obj/
+
+# User secrets y configuración local
+appsettings.Development.json
+appsettings.Local.json
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# Riders y otros IDEs
+*.DotSettings.user
+
+# Publicación
+publish/
+*.pubxml
+*.pubxml.user
+
+# NuGet local
+*.nupkg
+packages/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
