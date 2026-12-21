@@ -7,7 +7,7 @@
 <h1>Index</h1>
 
 <p>
-    @if(User.IsInRole("Adminitrador") || User.IsInRole("Vendedor"))
+    @if(User.IsInRole(RolesName.Administrador) || User.IsInRole(RolesName.Vendedor))
     {
         <a asp-action="Create">Productito nuevo</a>   
     }
@@ -117,11 +117,11 @@
                 @item.Supplier?.CompanyName
             </td>
             <td>
-                @if(User.IsInRole("Adminitrador") || User.IsInRole("Vendedor"))
+                @if(User.IsInRole(RolesName.Administrador) || User.IsInRole(RolesName.Vendedor))
                 {
                     <a asp-action="Edit" asp-route-id="@item.ProductId">Edit</a>
                 }
-                @if(User.IsInRole("Adminitrador"))
+                @if(User.IsInRole(RolesName.Administrador))
                 {
                     <a asp-action="Delete" asp-route-id="@item.ProductId">Delete</a>
                 }

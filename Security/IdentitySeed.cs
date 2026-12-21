@@ -13,7 +13,7 @@ public static class IdentitySeed
         var users = scope.ServiceProvider
             .GetRequiredService<UserManager<IdentityUser>>();
 
-        foreach (var name in new[] { "Administrador", "Vendedor" })
+        foreach (var name in RolesName.TodosLosRoles)
         {
             if (!await roles.RoleExistsAsync(name))
             {
@@ -41,8 +41,8 @@ public static class IdentitySeed
                     throw new Exception(string.Join("; ",
                         created.Errors.Select(e => e.Description)));
             }
-            if (!await users.IsInRoleAsync(admin, "Administrador"))
-                await users.AddToRoleAsync(admin, "Administrador");
+            if (!await users.IsInRoleAsync(admin, RolesName.Administrador))
+                await users.AddToRoleAsync(admin, RolesName.Administrador);
         }
 
         var sellerEmail = settings["DemoSeller:Email"];
@@ -50,8 +50,8 @@ public static class IdentitySeed
         {
             var seller = await users.FindByEmailAsync(sellerEmail);
             if (seller != null &&
-                !await users.IsInRoleAsync(seller, "Vendedor"))
-                await users.AddToRoleAsync(seller, "Vendedor");
+                !await users.IsInRoleAsync(seller, RolesName.Vendedor))
+                await users.AddToRoleAsync(seller, RolesName.Vendedor);
         }
     }
 }

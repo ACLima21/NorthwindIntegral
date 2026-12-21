@@ -1,9 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindWeb.Data;
 using NorthwindWeb.Models;
-using Microsoft.AspNetCore.Authorization;
 
 namespace NorthwindWeb.Controllers
 {
@@ -164,7 +164,7 @@ return View(await productos.ToListAsync());
         }
 
         // GET: Products/Create
-        [Authorize (Roles ="Administrador, Vendedor")]
+        [Authorize(Roles = RolesName.AdministradorOVendedor)]
         public IActionResult Create()
         {
             ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "CategoryName");
@@ -177,7 +177,7 @@ return View(await productos.ToListAsync());
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize (Roles ="Administrador, Vendedor")]
+        [Authorize(Roles = RolesName.AdministradorOVendedor)]
         public async Task<IActionResult> Create([Bind("ProductId,ProductName,SupplierId,CategoryId,QuantityPerUnit,UnitPrice,UnitsInStock,UnitsOnOrder,ReorderLevel,Discontinued")] Product product)
         {
             if (ModelState.IsValid)
@@ -192,7 +192,7 @@ return View(await productos.ToListAsync());
         }
 
         // GET: Products/Edit/5
-        [Authorize (Roles ="Administrador, Vendedor")]
+        [Authorize(Roles = RolesName.AdministradorOVendedor)]
         public async Task<IActionResult> Edit(short? id)
         {
             if (id == null)
@@ -215,7 +215,7 @@ return View(await productos.ToListAsync());
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize (Roles ="Administrador, Vendedor")]
+        [Authorize(Roles = RolesName.AdministradorOVendedor)]
         public async Task<IActionResult> Edit(short id, [Bind("ProductId,ProductName,SupplierId,CategoryId,QuantityPerUnit,UnitPrice,UnitsInStock,UnitsOnOrder,ReorderLevel,Discontinued")] Product product)
         {
             if (id != product.ProductId)
@@ -249,7 +249,7 @@ return View(await productos.ToListAsync());
         }
 
         // GET: Products/Delete/5
-        [Authorize (Roles ="Administrador")]
+        [Authorize(Roles = RolesName.Administrador)]
         public async Task<IActionResult> Delete(short? id)
         {
             if (id == null)
@@ -270,7 +270,7 @@ return View(await productos.ToListAsync());
         }
 
         // POST: Products/Delete/5
-        [Authorize (Roles ="Administrador")]
+        [Authorize(Roles = RolesName.Administrador)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(short id)
