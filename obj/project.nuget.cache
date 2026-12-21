@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "3ymoMujeABM=",
+  "dgSpecHash": "DGnwJh0wOtU=",
   "success": true,
   "projectFilePath": "/home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/NorthwindWeb.csproj",
   "expectedPackageFiles": [
@@ -56,7 +56,7 @@
     "/home/ACLima21/.nuget/packages/humanizer.core.zh-hant/2.14.1/humanizer.core.zh-hant.2.14.1.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/mailkit/5.0.0/mailkit.5.0.0.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.aspnetcore.authentication.google/10.0.0/microsoft.aspnetcore.authentication.google.10.0.0.nupkg.sha512",
-    "/home/ACLima21/.nuget/packages/microsoft.aspnetcore.identity.entityframeworkcore/10.0.16/microsoft.aspnetcore.identity.entityframeworkcore.10.0.16.nupkg.sha512",
+    "/home/ACLima21/.nuget/packages/microsoft.aspnetcore.identity.entityframeworkcore/10.0.3/microsoft.aspnetcore.identity.entityframeworkcore.10.0.3.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.aspnetcore.identity.ui/10.0.3/microsoft.aspnetcore.identity.ui.10.0.3.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.aspnetcore.razor.language/6.0.24/microsoft.aspnetcore.razor.language.6.0.24.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.build/17.11.48/microsoft.build.17.11.48.nupkg.sha512",
@@ -74,11 +74,11 @@
     "/home/ACLima21/.nuget/packages/microsoft.codeanalysis.workspaces.msbuild/5.0.0/microsoft.codeanalysis.workspaces.msbuild.5.0.0.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.diasymreader/2.0.0/microsoft.diasymreader.2.0.0.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.dotnet.scaffolding.shared/10.0.3/microsoft.dotnet.scaffolding.shared.10.0.3.nupkg.sha512",
-    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore/10.0.16/microsoft.entityframeworkcore.10.0.16.nupkg.sha512",
-    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.abstractions/10.0.16/microsoft.entityframeworkcore.abstractions.10.0.16.nupkg.sha512",
-    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.analyzers/10.0.16/microsoft.entityframeworkcore.analyzers.10.0.16.nupkg.sha512",
+    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore/10.0.15/microsoft.entityframeworkcore.10.0.15.nupkg.sha512",
+    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.abstractions/10.0.15/microsoft.entityframeworkcore.abstractions.10.0.15.nupkg.sha512",
+    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.analyzers/10.0.15/microsoft.entityframeworkcore.analyzers.10.0.15.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.design/10.0.15/microsoft.entityframeworkcore.design.10.0.15.nupkg.sha512",
-    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.relational/10.0.16/microsoft.entityframeworkcore.relational.10.0.16.nupkg.sha512",
+    "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.relational/10.0.15/microsoft.entityframeworkcore.relational.10.0.15.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.entityframeworkcore.tools/10.0.15/microsoft.entityframeworkcore.tools.10.0.15.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.extensions.dependencymodel/10.0.15/microsoft.extensions.dependencymodel.10.0.15.nupkg.sha512",
     "/home/ACLima21/.nuget/packages/microsoft.extensions.fileproviders.embedded/10.0.3/microsoft.extensions.fileproviders.embedded.10.0.3.nupkg.sha512",
@@ -119,6 +119,18 @@
     "/home/ACLima21/.nuget/packages/system.security.cryptography.protecteddata/9.0.6/system.security.cryptography.protecteddata.9.0.6.nupkg.sha512"
   ],
   "logs": [
+    {
+      "code": "NU1902",
+      "level": "Warning",
+      "message": "El paquete \"Microsoft.AspNetCore.Identity.EntityFrameworkCore\" 10.0.3 tiene una vulnerabilidad de gravedad moderada conocida, https://github.com/advisories/GHSA-47j5-f64q-w7xc",
+      "projectPath": "/home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/NorthwindWeb.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/ACLima21/MEGA/UNIVERSIDAD/SEXTO SEMESTRE/SEGUNDO PARCIAL/Web/NorthwindWeb/NorthwindWeb.csproj",
+      "libraryId": "Microsoft.AspNetCore.Identity.EntityFrameworkCore",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
     {
       "code": "NU1901",
       "level": "Warning",

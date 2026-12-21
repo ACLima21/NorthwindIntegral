@@ -156,6 +156,14 @@ namespace NorthwindWeb.Areas.Identity.Pages.Account
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
 
+                // Si Google confirma el email (claim "email_verified"="true"), marcamos EmailConfirmed
+                // para que RequireConfirmedAccount=true no bloquee el primer login con proveedor externo.
+                var emailVerified = info.Principal.FindFirstValue("email_verified");
+                if (string.Equals(emailVerified, "true", StringComparison.OrdinalIgnoreCase))
+                {
+                    user.EmailConfirmed = true;
+                }
+
                 var result = await _userManager.CreateAsync(user);
                 if (result.Succeeded)
                 {
@@ -176,8 +184,9 @@ namespace NorthwindWeb.Areas.Identity.Pages.Account
                         await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
                             $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
-                        // If account confirmation is required, we need to show the link if we don't have a real email sender
-                        if (_userManager.Options.SignIn.RequireConfirmedAccount)
+                        // Emails no verificados por el proveedor externo siguen requiriendo confirmación.
+                        // Emails verificados por Google (EmailConfirmed=true) inician sesión directamente.
+                        if (_userManager.Options.SignIn.RequireConfirmedAccount && !user.EmailConfirmed)
                         {
                             return RedirectToPage("./RegisterConfirmation", new { Email = Input.Email });
                         }
