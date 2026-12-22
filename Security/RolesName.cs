@@ -1,3 +1,5 @@
+namespace NorthwindWeb.Security;
+
 /// <summary>
 /// Nombres de rol como constantes, para no repetir cadenas sueltas
 /// y poder renombrar un rol en un solo lugar.

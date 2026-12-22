@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindWeb.Data;
 using NorthwindWeb.Models;
+using NorthwindWeb.Security;
 
 namespace NorthwindWeb.Controllers
 {
