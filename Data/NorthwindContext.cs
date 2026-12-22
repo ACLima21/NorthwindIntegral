@@ -179,7 +179,11 @@ public partial class NorthwindContext : DbContext
 
             entity.HasIndex(e => e.ShipVia, "ix_orders_ship_via");
 
-            entity.Property(e => e.OrderId).HasColumnName("order_id");
+            // order_id es IDENTITY BY DEFAULT. Si EF envía 0, PostgreSQL guarda
+            // ese valor y el siguiente pedido choca con la clave. Se omite en el INSERT.
+            entity.Property(e => e.OrderId)
+                .HasColumnName("order_id")
+                .UseIdentityByDefaultColumn();
             entity.Property(e => e.CustomerId)
                 .HasMaxLength(5)
                 .HasColumnName("customer_id");

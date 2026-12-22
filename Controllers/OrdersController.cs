@@ -184,10 +184,24 @@ namespace NorthwindWeb.Controllers
                     return View(order);
                 }
 
-                // Notificación por correo — el pedido ya fue guardado; un fallo SMTP no lo cancela.
+                // El INSERT ya fue confirmado. Un fallo posterior no revierte el pedido.
                 try
                 {
-                    await _orderNotification.SendOrderCreatedAsync(order);
+                    await _context.Entry(order).Reference(o => o.Customer).LoadAsync();
+                    await _context.Entry(order).Collection(o => o.OrderDetails)
+                        .Query()
+                        .Include(d => d.Product)
+                        .LoadAsync();
+
+                    var aceptado = await _orderNotification.SendOrderCreatedAsync(order);
+                    if (aceptado)
+                    {
+                        TempData["NotificationInfo"] = "Pedido registrado. El servidor SMTP aceptó el aviso.";
+                    }
+                    else
+                    {
+                        TempData["NotificationWarning"] = "Pedido registrado, pero no hay destinatario en Email:NotificationTo.";
+                    }
                 }
                 catch (Exception ex)
                 {

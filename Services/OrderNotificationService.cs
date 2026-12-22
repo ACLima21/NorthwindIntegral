@@ -24,7 +24,7 @@ public sealed class OrderNotificationService : IOrderNotificationService
         _logger = logger;
     }
 
-    public async Task SendOrderCreatedAsync(Order order)
+    public async Task<bool> SendOrderCreatedAsync(Order order)
     {
         var recipient = _config["Email:NotificationTo"];
         if (string.IsNullOrWhiteSpace(recipient))
@@ -32,9 +32,20 @@ public sealed class OrderNotificationService : IOrderNotificationService
             _logger.LogWarning(
                 "Email:NotificationTo no está configurado. No se enviará notificación para el pedido {OrderId}.",
                 order.OrderId);
-            return;
+            return false;
         }
 
+        var html = await BuildOrderCreatedHtmlAsync(order);
+
+        var subject = $"Northwind — Nuevo Pedido #{order.OrderId}";
+
+        // Si el envío falla, la excepción sale hacia el controlador.
+        await _emailSender.SendEmailAsync(recipient, subject, html);
+        return true;
+    }
+
+    public async Task<string> BuildOrderCreatedHtmlAsync(Order order)
+    {
         var templatePath = Path.Combine(
             _env.ContentRootPath, "Services", "EmailTemplates", "PedidoCreado.html");
 
@@ -63,6 +74,14 @@ public sealed class OrderNotificationService : IOrderNotificationService
         html = html.Replace("{{ShipCountry}}",
             enc.Encode(order.ShipCountry ?? "—"));
 
+        html = html.Replace("{{ShipName}}",
+            enc.Encode(order.ShipName ?? "—"));
+
+        html = html.Replace("{{Freight}}",
+            enc.Encode(order.Freight.HasValue
+                ? order.Freight.Value.ToString("F2")
+                : "—"));
+
         // --- Tabla de detalles ---
         var detailsHtml = BuildDetailsTable(order.OrderDetails, enc);
         html = html.Replace("{{OrderDetailsTable}}", detailsHtml);
@@ -70,10 +89,7 @@ public sealed class OrderNotificationService : IOrderNotificationService
         html = html.Replace("{{GeneratedAt}}",
             enc.Encode(DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")));
 
-        var subject = $"Northwind — Nuevo Pedido #{order.OrderId}";
-
-        // Re-throws on failure so the controller can decide what to do.
-        await _emailSender.SendEmailAsync(recipient, subject, html);
+        return html;
     }
 
     private static string BuildDetailsTable(
@@ -98,9 +114,11 @@ public sealed class OrderNotificationService : IOrderNotificationService
 
             sb.Append("<tr style=\"").Append(rowBg).AppendLine("\">");
 
-            // Producto (ProductId — Product nav may not be loaded)
+            var producto = string.IsNullOrWhiteSpace(d.Product?.ProductName)
+                ? d.ProductId.ToString()
+                : d.Product.ProductName;
             sb.Append("  <td style=\"padding:9px 12px;border-bottom:1px solid #e8e8e8;\">")
-              .Append(enc.Encode(d.ProductId.ToString()))
+              .Append(enc.Encode(producto))
               .AppendLine("</td>");
 
             // Cantidad

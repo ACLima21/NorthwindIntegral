@@ -110,3 +110,8 @@ La paginación es de servidor: `OrderBy`, `CountAsync`, `Skip` y `Take`, con cin
 - Validación de servidor y de cliente (longitud, obligatoriedad, rangos y coherencia de fechas del pedido).
 - Si una clave foránea impide borrar o guardar, la aplicación muestra un mensaje y no deja la operación a medias.
 - Identity con roles Administrador, Vendedor, Cliente y Consulta.
+- Segundo factor TOTP en `/Identity/Account/Manage/TwoFactorAuthentication`, con código QR local (`wwwroot/lib/qrcode/qrcode.min.js`) y diez códigos de recuperación.
+- Inicio de sesión con Google (`Authentication:Google:ClientId` y `Authentication:Google:ClientSecret`). La redirección de vuelta es `/signin-google`. En local, con el perfil `https`, la URI completa es `https://localhost:7158/signin-google`; con el perfil `http`, `http://localhost:5253/signin-google`; detrás de Nginx, `https://localhost/signin-google`. Esa URI tiene que estar registrada en la consola del proveedor. Google no asigna roles.
+- Al crear un pedido, después de `SaveChanges`, se envía un HTML (`Services/EmailTemplates/PedidoCreado.html`) al destinatario `Email:NotificationTo`. Si SMTP falla, el pedido permanece y el listado muestra un aviso. La conexión SMTP se reintenta una vez; el envío del mensaje, no.
+
+El formulario de alta de pedido no captura líneas de detalle. El correo incluye los datos de cabecera que sí se guardan (número, fecha, cliente, destino y flete). La tabla de líneas queda vacía hasta que exista una operación que las registre.

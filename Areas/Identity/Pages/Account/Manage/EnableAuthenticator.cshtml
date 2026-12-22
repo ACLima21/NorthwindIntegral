@@ -22,7 +22,6 @@
         </li>
         <li>
             <p>Scan the QR Code or enter this key <kbd>@Model.SharedKey</kbd> into your two factor authenticator app. Spaces and casing do not matter.</p>
-            <div class="alert alert-info">Learn how to <a href="https://go.microsoft.com/fwlink/?Linkid=852423">enable QR code generation</a>.</div>
             <div id="qrCode"></div>
             <div id="qrCodeData" data-url="@Model.AuthenticatorUri"></div>
         </li>
@@ -53,13 +52,17 @@
     <script src="/lib/qrcode/qrcode.min.js"></script>
     <script>
         (function () {
-            var url = document.getElementById("qrCodeData").getAttribute("data-url");
-            if (url) {
-                new QRCode(document.getElementById("qrCode"), {
+            var data = document.getElementById("qrCodeData");
+            var holder = document.getElementById("qrCode");
+            var url = data ? data.getAttribute("data-url") : null;
+            if (url && holder) {
+                new QRCode(holder, {
                     text: url,
                     width: 200,
                     height: 200
                 });
+                holder.removeAttribute("title");
+                data.removeAttribute("data-url");
             }
         })();
     </script>

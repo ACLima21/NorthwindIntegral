@@ -13,8 +13,12 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// MVC + Razor Pages
-builder.Services.AddRazorPages();
+// MVC + Razor Pages. La carpeta Manage de Identity cambia credenciales,
+// el autenticador y los códigos de recuperación: exige sesión.
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeAreaFolder("Identity", "/Account/Manage");
+});
 
 // Database First: DbContext generado desde Northwind
 builder.Services.AddDbContext<NorthwindContext>(options =>
@@ -62,6 +66,20 @@ builder.Services.AddAuthentication()
         options.ClientId = googleClientId;
         options.ClientSecret = googleClientSecret;
         // CallbackPath stays at default: /signin-google
+        // Un estado OAuth ausente o inválido no debe convertirse en un error 500
+        // ni dejar una sesión. Se vuelve al login sin copiar el detalle remoto.
+        options.Events.OnRemoteFailure = context =>
+        {
+            var logger = context.HttpContext.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("GoogleAuth");
+            logger.LogWarning(
+                "El inicio con Google no pudo completarse ({ExceptionType}).",
+                context.Failure?.GetType().Name);
+            context.Response.Redirect("/Identity/Account/Login");
+            context.HandleResponse();
+            return Task.CompletedTask;
+        };
     });
 
 //Configuración del servicio de correo eletrónico
@@ -201,3 +219,5 @@ static bool PuedeUsarDirectorioDeClaves(DirectoryInfo directorio)
         return false;
     }
 }
+
+public partial class Program;

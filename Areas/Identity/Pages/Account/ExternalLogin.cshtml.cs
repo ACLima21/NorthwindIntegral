@@ -111,12 +111,16 @@ namespace NorthwindWeb.Areas.Identity.Pages.Account
                 return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
             }
 
-            // Sign in the user with this external login provider if the user already has a login.
-            var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+            // Si la cuenta local tiene TOTP activo, el proveedor externo no lo sustituye.
+            var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: false);
             if (result.Succeeded)
             {
-                _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity.Name, info.LoginProvider);
+                _logger.LogInformation("Usuario autenticado con el proveedor {LoginProvider}.", info.LoginProvider);
                 return LocalRedirect(returnUrl);
+            }
+            if (result.RequiresTwoFactor)
+            {
+                return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = false });
             }
             if (result.IsLockedOut)
             {
@@ -167,6 +171,7 @@ namespace NorthwindWeb.Areas.Identity.Pages.Account
                 var result = await _userManager.CreateAsync(user);
                 if (result.Succeeded)
                 {
+                    // Sin AddToRole: autenticarse con Google no concede Administrador ni ningún otro rol.
                     result = await _userManager.AddLoginAsync(user, info);
                     if (result.Succeeded)
                     {
