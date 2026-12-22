@@ -40,6 +40,18 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationIdentityContext>();
 
+// Los roles viajan en la cookie como claims. Identity solo vuelve a comparar
+// el SecurityStamp cada ValidationInterval (30 minutos de fábrica): hasta
+// entonces la petición sigue autorizada con los roles del inicio de sesión.
+// Al guardar un cambio de rol se renueva ese sello; con intervalo cero la
+// siguiente petición ve que ya no coincide, rechaza la cookie y la sesión
+// nueva carga los roles actuales. En producción conviene un intervalo mayor
+// para no consultar la base en cada request.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+});
+
 // Google is registered separately so the IdentityBuilder chain stays clean
 builder.Services.AddAuthentication()
     .AddGoogle(options =>
