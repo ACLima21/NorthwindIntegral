@@ -1,0 +1,23 @@
+[Unit]
+Description=Sitio Northwind (Kestrel detrás de Nginx)
+After=network.target
+
+[Service]
+# La publicación vive aquí. systemd arranca el proceso con este directorio
+# de trabajo para que el contenido y las rutas relativas coincidan.
+WorkingDirectory=/var/www/northwind
+ExecStart=/usr/bin/dotnet /var/www/northwind/NorthwindWeb.dll
+Restart=always
+RestartSec=5
+User=nginx
+Group=nginx
+# Kestrel solo escucha en loopback. Nginx es quien publica el sitio.
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5000
+# Secretos y entorno de producción. systemd lee este archivo como root
+# antes de cambiar al usuario nginx.
+EnvironmentFile=/etc/northwind/northwind.env
+KillSignal=SIGINT
+SyslogIdentifier=northwind
+
+[Install]
+WantedBy=multi-user.target
