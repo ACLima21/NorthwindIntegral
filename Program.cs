@@ -1,3 +1,6 @@
+using System.Net;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using NorthwindWeb.Data;
 using Microsoft.AspNetCore.Identity;
@@ -64,6 +67,60 @@ builder.Services.AddAuthentication()
 //Configuración del servicio de correo eletrónico
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 
+// Nginx termina TLS en https://localhost y reenvía a Kestrel por
+// http://127.0.0.1:5000. Sin estos encabezados la app cree que la petición
+// es http: Identity y Google arman redirect_uri en http y el login falla.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // El valor por defecto ya confía en 127.0.0.0/8. Dejamos 127.0.0.1
+    // explícito: si el proxy no es de confianza, X-Forwarded-Proto se
+    // ignora, el esquema sigue en http y UseHttpsRedirection entra en
+    // bucle con Nginx.
+    options.KnownProxies.Add(IPAddress.Loopback);
+});
+
+// Las cookies de Identity (sesión y segundo factor) se cifran con Data
+// Protection. Si las claves solo viven en memoria, cada reinicio del
+// servicio las regenera, cierra las sesiones y rompe el segundo factor.
+// SetApplicationName fija el anillo para que no cambie entre despliegues.
+const string defaultDataProtectionKeysPath = "/var/lib/northwind/keys";
+var configuredKeysPath = builder.Configuration["DataProtection:KeysPath"];
+var keysPath = string.IsNullOrWhiteSpace(configuredKeysPath)
+    ? defaultDataProtectionKeysPath
+    : configuredKeysPath;
+
+var dataProtection = builder.Services
+    .AddDataProtection()
+    .SetApplicationName("Northwind");
+
+// La ruta se lee de DataProtection:KeysPath y, si no está, vale la de
+// producción. En desarrollo esa carpeta no tiene por qué existir: si no se
+// puede crear y nadie configuró otra ruta, se deja el almacén por defecto
+// del usuario y la app arranca igual.
+var keysDirectory = new DirectoryInfo(keysPath);
+var persistDataProtectionKeys = true;
+if (!keysDirectory.Exists)
+{
+    try
+    {
+        keysDirectory.Create();
+    }
+    catch (Exception ex) when (
+        builder.Environment.IsDevelopment()
+        && ex is IOException or UnauthorizedAccessException
+        && string.IsNullOrWhiteSpace(configuredKeysPath))
+    {
+        persistDataProtectionKeys = false;
+    }
+}
+
+if (persistDataProtectionKeys)
+{
+    dataProtection.PersistKeysToFileSystem(keysDirectory);
+}
+
 var app = builder.Build();
 
 //Para comprobar que Adán y Eva están creados
@@ -77,6 +134,17 @@ if (app.Environment.IsDevelopment())
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
+}
+
+// El orden importa: UseForwardedHeaders tiene que correr antes de HSTS,
+// UseHttpsRedirection, UseAuthentication y cualquier middleware que lea
+// Request.Scheme o arme una URL absoluta. Si va después, esas piezas ven
+// el http interno de Kestrel. Identity y Google redirigen a http y el
+// login detrás del proxy falla.
+app.UseForwardedHeaders();
+
+if (!app.Environment.IsDevelopment())
+{
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
@@ -84,6 +152,10 @@ if (!app.Environment.IsDevelopment())
 app.MapStaticAssets();
 
 //La autenticación federada necesita de un proveedor, uno no maneja la authenticación del usuario.
+// Con el proxy de loopback aceptado, Request.Scheme ya es https cuando
+// Nginx terminó TLS. Este middleware solo redirige si el esquema es http,
+// así que la petición que entró por https://localhost no se reenvía otra
+// vez y no hay bucle. El bucle aparecería si X-Forwarded-Proto se ignorara.
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
