@@ -1,0 +1,73 @@
+@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityUser>
+
+@{
+    ViewData["Title"] = "Usuarios y roles";
+    // Clave del diccionario: IdentityUser.Id. Valor: roles que ese usuario ya tiene.
+    Dictionary<string, IList<string>> rolesPorUsuario = ViewBag.RolesDeUsuario
+        ?? new Dictionary<string, IList<string>>();
+    // El controlador envía todos los roles para mostrarlos en un orden estable.
+    IList<string> todosLosRoles = ViewBag.TodosLosRoles ?? new List<string>();
+}
+
+<h1>Usuarios y roles</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Correo</th>
+            <th>Roles</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@if (Model != null)
+{
+    foreach (var usuario in Model)
+    {
+        <tr>
+            <td>
+                @(string.IsNullOrEmpty(usuario.Email) ? usuario.UserName : usuario.Email)
+            </td>
+            <td>
+                @TextoRoles(usuario.Id, rolesPorUsuario, todosLosRoles)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-userId="@usuario.Id">Editar roles</a>
+            </td>
+        </tr>
+    }
+}
+    </tbody>
+</table>
+
+@functions {
+    // Roles del usuario, primero en el orden de TodosLosRoles y luego cualquier extra.
+    private static string TextoRoles(
+        string? userId,
+        Dictionary<string, IList<string>> rolesPorUsuario,
+        IList<string> todosLosRoles)
+    {
+        if (string.IsNullOrEmpty(userId)
+            || !rolesPorUsuario.TryGetValue(userId, out var roles)
+            || roles == null
+            || roles.Count == 0)
+        {
+            return "Sin roles";
+        }
+
+        var ordenados = new List<string>();
+        foreach (var rol in todosLosRoles)
+        {
+            if (roles.Contains(rol))
+                ordenados.Add(rol);
+        }
+
+        foreach (var rol in roles)
+        {
+            if (!ordenados.Contains(rol))
+                ordenados.Add(rol);
+        }
+
+        return string.Join(", ", ordenados);
+    }
+}
