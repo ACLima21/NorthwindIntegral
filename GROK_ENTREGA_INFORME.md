@@ -394,7 +394,7 @@ Rama `master`. 16 commits antes de esta entrega. El requisito de al menos cinco 
 | ed25ec6 | 2026-12-21 | feat: confiar en Nginx y persistir las claves de Data Protection | Proxy y claves. |
 | 991116f | 2026-12-21 | feat: añadir la publicación con Nginx y systemd en Fedora | Documentación de publicación. `HEAD` al empezar esta sesión. |
 
-El commit de esta sesión, si queda registrado, añade la paginación de servidor, los indicadores sobre el listado completo, la validación, el arreglo de DI y de las claves en desarrollo, el README y este archivo. No se hizo push.
+El commit de esta sesión es `3f02ca0` (2026-12-22), mensaje «feat: paginar los módulos Northwind y dejar el laboratorio verificable». Añade la paginación de servidor, los indicadores sobre el listado completo, la validación, el registro de `IOrderNotificationService`, el arreglo de las claves de Data Protection en Development, el README y este archivo. Enlace: https://github.com/ACLima21/NorthwindIntegral/commit/3f02ca0 . No se hizo push. Si un commit posterior solo corrige una línea de este documento, el cambio funcional sigue siendo `3f02ca0`.
 
 ## 8.8 Conclusiones
 
