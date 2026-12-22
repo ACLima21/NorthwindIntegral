@@ -1,0 +1,47 @@
+@model Microsoft.AspNetCore.Identity.IdentityUser
+
+@{
+    ViewData["Title"] = "Editar roles";
+    // Roles que el usuario ya tiene: las casillas correspondientes salen marcadas.
+    IList<string> rolesDeUsuario = ViewBag.RolesDeUsuario ?? new List<string>();
+    // Una casilla por cada rol que envía el controlador.
+    IList<string> todosLosRoles = ViewBag.TodosLosRoles ?? new List<string>();
+}
+
+<h1>Editar roles</h1>
+
+<h4>@(string.IsNullOrEmpty(Model?.Email) ? Model?.UserName : Model?.Email)</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        @* POST UserRoles/Edit: userId (oculto) y roles (un valor por casilla marcada). *@
+        <form asp-controller="UserRoles" asp-action="Edit" method="post">
+            <input type="hidden" name="userId" value="@Model?.Id" />
+            @for (var i = 0; i < todosLosRoles.Count; i++)
+            {
+                var rol = todosLosRoles[i];
+                var idCasilla = "rol-" + i;
+                var marcado = rolesDeUsuario.Contains(rol);
+                <div class="form-group form-check">
+                    @* checked="false" seguiría marcando la casilla; solo se emite el atributo si aplica. *@
+                    @if (marcado)
+                    {
+                        <input class="form-check-input" type="checkbox" name="roles" value="@rol" id="@idCasilla" checked />
+                    }
+                    else
+                    {
+                        <input class="form-check-input" type="checkbox" name="roles" value="@rol" id="@idCasilla" />
+                    }
+                    <label class="form-check-label" for="@idCasilla">@rol</label>
+                </div>
+            }
+            <div class="form-group">
+                <input type="submit" value="Guardar" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Volver a la lista</a>
+</div>
