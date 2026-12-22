@@ -1,8 +1,51 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="py-3">
+    <h1 class="display-6">Northwind Integral</h1>
+    <p class="lead text-secondary">Consulta de clientes, pedidos, productos y empleados sobre la base Northwind en PostgreSQL.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 text-secondary">Clientes</h2>
+                <p class="display-6 mb-2">@ViewBag.Clientes</p>
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Customers" asp-action="Index">Abrir módulo</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 text-secondary">Pedidos</h2>
+                <p class="display-6 mb-2">@ViewBag.Pedidos</p>
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Orders" asp-action="Index">Abrir módulo</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 text-secondary">Productos</h2>
+                <p class="display-6 mb-2">@ViewBag.Productos</p>
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Products" asp-action="Index">Abrir módulo</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 text-secondary">Empleados</h2>
+                <p class="display-6 mb-2">@ViewBag.Empleados</p>
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Employees" asp-action="Index">Abrir módulo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4" role="status">
+    Productos con stock igual o inferior a su punto de reorden: <strong>@ViewBag.StockBajo</strong>.
 </div>

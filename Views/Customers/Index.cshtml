@@ -4,17 +4,38 @@
     ViewData["Title"] = "Index";
 }
 
-<h1>Index</h1>
+<h1>Clientes</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a class="btn btn-primary" asp-action="Create">Nuevo cliente</a>
 </p>
 
-<p>
-    Cliente de UK cuyo cargo de contacto contenga la palabra Sales: @ViewBag.Total
-</p>
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="alert alert-light border mb-0">
+            Clientes del Reino Unido cuyo cargo contiene «Sales»: <strong>@ViewBag.Total</strong>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="alert alert-light border mb-0">
+            Países distintos en la cartera: <strong>@ViewBag.TotalPaises</strong>
+        </div>
+    </div>
+</div>
 
-<table class="table">
+@if (ViewBag.RankingUnidades != null)
+{
+    <h2 class="h5">Cinco clientes con más unidades compradas</h2>
+    <ul class="list-group mb-4">
+        @foreach (var fila in (IEnumerable<string>)ViewBag.RankingUnidades)
+        {
+            <li class="list-group-item">@fila</li>
+        }
+    </ul>
+}
+
+<div class="table-responsive">
+<table class="table table-striped table-hover align-middle">
     <thead>
         <tr>
             <th>
@@ -92,3 +113,5 @@
 }
     </tbody>
 </table>
+</div>
+<partial name="_Pager" />

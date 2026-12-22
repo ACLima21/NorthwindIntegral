@@ -66,6 +66,7 @@ builder.Services.AddAuthentication()
 
 //Configuración del servicio de correo eletrónico
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+builder.Services.AddTransient<IOrderNotificationService, OrderNotificationService>();
 
 // Nginx termina TLS en https://localhost y reenvía a Kestrel por
 // http://127.0.0.1:5000. Sin estos encabezados la app cree que la petición
@@ -114,6 +115,18 @@ if (!keysDirectory.Exists)
     {
         persistDataProtectionKeys = false;
     }
+}
+
+// La publicación con systemd usa /var/lib/northwind/keys. Si esa carpeta
+// existe pero el usuario de desarrollo no puede leerla, el anillo falla y
+// los formularios (antiforgery) no se pueden cifrar. Sin una ruta explícita
+// se vuelve al almacén por defecto del usuario.
+if (persistDataProtectionKeys
+    && builder.Environment.IsDevelopment()
+    && string.IsNullOrWhiteSpace(configuredKeysPath)
+    && !PuedeUsarDirectorioDeClaves(keysDirectory))
+{
+    persistDataProtectionKeys = false;
 }
 
 if (persistDataProtectionKeys)
@@ -170,3 +183,21 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 app.Run();
+
+static bool PuedeUsarDirectorioDeClaves(DirectoryInfo directorio)
+{
+    try
+    {
+        var sonda = Path.Combine(directorio.FullName, ".write-probe");
+        using (new FileStream(sonda, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+        }
+
+        File.Delete(sonda);
+        return true;
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+        return false;
+    }
+}

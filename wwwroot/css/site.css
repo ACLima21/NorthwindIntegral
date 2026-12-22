@@ -19,6 +19,16 @@ html {
 
 body {
   margin-bottom: 60px;
+  background-color: #f4f7fb;
+  color: #1f2933;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+main .table {
+  background-color: #fff;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

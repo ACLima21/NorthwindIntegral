@@ -20,7 +20,7 @@ namespace NorthwindWeb.Controllers
         }
 
         // GET: Customers
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int pagina = 1)
     {
 
         //var clientes = _context.Customers
@@ -126,54 +126,45 @@ Presentar un máximo de 10 clientes.*/
         .OrderBy(c=>c.City)
         .ThenByDescending(c => c.CompanyName)
         .Skip(5).Take(5);*/
-        var clientes = _context.Customers
-        /*Mostrar los primeros 5 clientes de UK, ordenados primero por ciudad de la A a la Z y después por compañía de la Z a la A. Incorporar mediante ViewBag un indicador que determine si existe al menos un cliente de UK cuyo cargo de contacto contenga la palabra Sales.
-        
-        .Where(c => c.Country == "UK")
-        .OrderBy(c=>c.City)
-        .ThenByDescending(c => c.CompanyName)
-        .Take(5)*/
+        var consulta = _context.Customers
+            .OrderBy(c => c.CompanyName)
+            .ThenBy(c => c.CustomerId);
 
-        /*Relacionar Customers, Orders y OrderDetails para identificar los cinco clientes que compraron la mayor cantidad total de unidades. Mostrar compañía y suma de unidades, ordenadas de mayor a menor.
-        .Join(_context.Orders, 
-            c => c.CustomerId, 
-            o => o.CustomerId, 
-                (c, o) => new { c, o })
-        .Join(_context.OrderDetails,
-            co => co.o.OrderId,
-            od => od.OrderId,
-                (co, od) => new { co.c, od })
-        
-        .Take(5)*/
+        var total = await consulta.CountAsync();
+        pagina = Paginacion.NormalizarPagina(pagina, total);
+        var clientes = await consulta
+            .Skip((pagina - 1) * Paginacion.TamanoPagina)
+            .Take(Paginacion.TamanoPagina)
+            .ToListAsync();
 
-        /*17. Mostrar los 5 primeros clientes cuyo nombre de contacto contenga la letra a y cuya ciudad comience con S o L, sin distinguir mayúsculas y minúsculas. Ordenar primero por país ascendente, después por ciudad descendente y finalmente por compañía ascendente.
-        .Where(p=> EF.Functions.ILike(p.ContactName!,"%a%") && (EF.Functions.ILike(p.City!,"S%") || EF.Functions.ILike(p.City!,"L%")))
-        .OrderBy(p=>p.Country)
-        .ThenByDescending(p=>p.City)
-        .ThenBy(p=>p.CompanyName)
-        .Take(5);*/
+        Paginacion.Publicar(this, pagina, total);
+        ViewBag.Total = await _context.Customers.CountAsync(c =>
+            c.Country == "UK" && c.ContactTitle != null && EF.Functions.ILike(c.ContactTitle, "%Sales%"));
+        ViewBag.TotalPaises = await _context.Customers
+            .Select(c => c.Country)
+            .Distinct()
+            .CountAsync();
 
-        /*2. Mostrar clientes cuyo nombre de compañía termine con s o o, sin distinguir mayúsculas y minúsculas. Ordenar por país descendente, ciudad ascendente y nombre de compañía descendente. Omitir el primer registro y recuperar los tres siguientes.
-        .Where(c=>EF.Functions.ILike(c.CompanyName,"%s") || EF.Functions.ILike(c.CompanyName,"%o"))
-        .OrderByDescending(c=>c.Country)
-        .ThenBy(c=>c.City)
-        .ThenByDescending(c=>c.CompanyName)
-        .Skip(1)
-        .Take(3)*/
+        var ranking = await _context.Customers
+            .Join(_context.Orders,
+                c => c.CustomerId,
+                o => o.CustomerId,
+                (c, o) => new { c.CompanyName, o.OrderId })
+            .Join(_context.OrderDetails,
+                co => co.OrderId,
+                od => od.OrderId,
+                (co, od) => new { co.CompanyName, od.Quantity })
+            .GroupBy(x => x.CompanyName)
+            .Select(g => new { Compania = g.Key, Unidades = g.Sum(x => (int)x.Quantity) })
+            .OrderByDescending(x => x.Unidades)
+            .ThenBy(x => x.Compania)
+            .Take(5)
+            .ToListAsync();
+        ViewBag.RankingUnidades = ranking
+            .Select(x => $"{x.Compania}: {x.Unidades} unidades")
+            .ToList();
 
-        /*19. Obtener clientes cuyo cargo de contacto contenga Sales, cuyo nombre de compañía contenga la letra a y que no pertenezcan a Germany. Las búsquedas de texto deben ignorar mayúsculas y minúsculas. Ordenar por nombre del contacto descendente y compañía ascendente. Omitir los dos primeros y mostrar los tres siguientes.*/
-        .Where(p=> EF.Functions.ILike(p.ContactName!,"%Sales%") && EF.Functions.ILike(p.CompanyName!,"%a%") && p.Country!="Germany")
-        .OrderByDescending(p=>p.ContactName)
-        .ThenBy(p=>p.CompanyName)
-        .Skip(2)
-        .Take(3)
-        ;
-
-        ViewBag.Total=await _context.Customers.CountAsync(c => c.Country == "UK" && EF.Functions.ILike(c.ContactTitle!, "%Sales%"));
-
-        //return View(await clientes.ToListAsync());
-        //return View(await _context.Customers.ToListAsync());
-        return View(await clientes.ToListAsync());
+        return View(clientes);
 
     }
 
@@ -211,8 +202,10 @@ Presentar un máximo de 10 clientes.*/
             if (ModelState.IsValid)
             {
                 _context.Add(customer);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await GuardarAsync("No se pudo crear el cliente. El código puede estar repetido o los datos no cumplen las restricciones."))
+                {
+                    return RedirectToAction(nameof(Index));
+                }
             }
             return View(customer);
         }
@@ -247,10 +240,13 @@ Presentar un máximo de 10 clientes.*/
 
             if (ModelState.IsValid)
             {
+                _context.Update(customer);
                 try
                 {
-                    _context.Update(customer);
-                    await _context.SaveChangesAsync();
+                    if (await GuardarAsync("No se pudo actualizar el cliente."))
+                    {
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -258,12 +254,9 @@ Presentar un máximo de 10 clientes.*/
                     {
                         return NotFound();
                     }
-                    else
-                    {
-                        throw;
-                    }
+
+                    throw;
                 }
-                return RedirectToAction(nameof(Index));
             }
             return View(customer);
         }
@@ -297,8 +290,30 @@ Presentar un máximo de 10 clientes.*/
                 _context.Customers.Remove(customer);
             }
 
-            await _context.SaveChangesAsync();
+            if (!await GuardarAsync("No se puede eliminar el cliente porque tiene pedidos relacionados."))
+            {
+                TempData["ErrorReferencial"] = "No se puede eliminar el cliente porque tiene pedidos relacionados.";
+            }
+
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task<bool> GuardarAsync(string mensaje)
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, mensaje);
+                return false;
+            }
         }
 
         private bool CustomerExists(string id)

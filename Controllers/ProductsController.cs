@@ -18,44 +18,66 @@ namespace NorthwindWeb.Controllers
         }
 
         // GET: Products
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int pagina = 1)
         {
-            var productos = _context.Products
-    .Include(p => p.Category)
-    .Include(p => p.Supplier)
-    .Where(p => p.UnitPrice > 20)
-    .OrderByDescending(p => p.UnitPrice)
-    .ThenBy(p => p.ProductName)
-    .Take(5);
+            var consulta = _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.Supplier)
+                .OrderBy(p => p.ProductName)
+                .ThenBy(p => p.ProductId);
 
-var reporte = await _context.Products
-    .Join(_context.Categories,
-        p => p.CategoryId,
-        c => c.CategoryId,
-        (p, c) => new { p, c.CategoryName })
-    .Join(_context.Suppliers,
-        pc => pc.p.SupplierId,
-        s => s.SupplierId,
-        (pc, s) => new
-        {
-            pc.p.ProductName,
-            pc.CategoryName,
-            s.CompanyName,
-            s.Country,
-            pc.p.UnitPrice
-        })
-    .Where(x => x.CategoryName == "Seafood")
-    .OrderBy(x => x.Country)
-    .ThenByDescending(x => x.CompanyName)
-    .ThenByDescending(x => x.UnitPrice)
-    .Take(7)
-    .ToListAsync();
+            var total = await consulta.CountAsync();
+            pagina = Paginacion.NormalizarPagina(pagina, total);
+            var productos = await consulta
+                .Skip((pagina - 1) * Paginacion.TamanoPagina)
+                .Take(Paginacion.TamanoPagina)
+                .ToListAsync();
 
-ViewBag.Reporte = reporte
-    .Select(x => $"{x.ProductName} — {x.CategoryName} — {x.CompanyName} — {x.Country} — {x.UnitPrice:F2}")
-    .ToList();
+            Paginacion.Publicar(this, pagina, total);
+            ViewBag.TotalProductos = total;
+            ViewBag.ConStock = await _context.Products.CountAsync(p => p.UnitsInStock > 0);
+            ViewBag.PrecioMayor30 = await _context.Products.CountAsync(p => p.UnitPrice > 30);
 
-return View(await productos.ToListAsync());
+            var topProveedores = await _context.Products
+                .Where(p => p.Supplier != null)
+                .GroupBy(p => p.Supplier!.CompanyName)
+                .Select(g => new { Proveedor = g.Key, Cantidad = g.Count() })
+                .OrderByDescending(x => x.Cantidad)
+                .ThenBy(x => x.Proveedor)
+                .Take(5)
+                .ToListAsync();
+            ViewBag.TopProveedores = topProveedores
+                .Select(x => $"{x.Proveedor}: {x.Cantidad} productos")
+                .ToList();
+
+            var reporte = await _context.Products
+                .Join(_context.Categories,
+                    p => p.CategoryId,
+                    c => c.CategoryId,
+                    (p, c) => new { p, c.CategoryName })
+                .Join(_context.Suppliers,
+                    pc => pc.p.SupplierId,
+                    s => s.SupplierId,
+                    (pc, s) => new
+                    {
+                        pc.p.ProductName,
+                        pc.CategoryName,
+                        s.CompanyName,
+                        s.Country,
+                        pc.p.UnitPrice
+                    })
+                .Where(x => x.CategoryName == "Seafood")
+                .OrderBy(x => x.Country)
+                .ThenByDescending(x => x.CompanyName)
+                .ThenByDescending(x => x.UnitPrice)
+                .Take(7)
+                .ToListAsync();
+
+            ViewBag.Reporte = reporte
+                .Select(x => $"{x.ProductName} — {x.CategoryName} — {x.CompanyName} — {x.Country} — {x.UnitPrice:F2}")
+                .ToList();
+
+            return View(productos);
         }
         public async Task<IActionResult> IndexTest()
         {
@@ -184,8 +206,10 @@ return View(await productos.ToListAsync());
             if (ModelState.IsValid)
             {
                 _context.Add(product);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await GuardarAsync())
+                {
+                    return RedirectToAction(nameof(Index));
+                }
             }
             ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "CategoryName", product.CategoryId);
             ViewData["SupplierId"] = new SelectList(_context.Suppliers, "SupplierId", "CompanyName", product.SupplierId);
@@ -206,8 +230,8 @@ return View(await productos.ToListAsync());
             {
                 return NotFound();
             }
-            ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "CategoryId", product.CategoryId);
-            ViewData["SupplierId"] = new SelectList(_context.Suppliers, "SupplierId", "SupplierId", product.SupplierId);
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "CategoryName", product.CategoryId);
+            ViewData["SupplierId"] = new SelectList(_context.Suppliers, "SupplierId", "CompanyName", product.SupplierId);
             return View(product);
         }
 
@@ -226,10 +250,13 @@ return View(await productos.ToListAsync());
 
             if (ModelState.IsValid)
             {
+                _context.Update(product);
                 try
                 {
-                    _context.Update(product);
-                    await _context.SaveChangesAsync();
+                    if (await GuardarAsync())
+                    {
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -237,15 +264,12 @@ return View(await productos.ToListAsync());
                     {
                         return NotFound();
                     }
-                    else
-                    {
-                        throw;
-                    }
+
+                    throw;
                 }
-                return RedirectToAction(nameof(Index));
             }
-            ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "CategoryId", product.CategoryId);
-            ViewData["SupplierId"] = new SelectList(_context.Suppliers, "SupplierId", "SupplierId", product.SupplierId);
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "CategoryName", product.CategoryId);
+            ViewData["SupplierId"] = new SelectList(_context.Suppliers, "SupplierId", "CompanyName", product.SupplierId);
             return View(product);
         }
 
@@ -282,8 +306,30 @@ return View(await productos.ToListAsync());
                 _context.Products.Remove(product);
             }
 
-            await _context.SaveChangesAsync();
+            if (!await GuardarAsync())
+            {
+                TempData["ErrorReferencial"] = "No se puede eliminar el producto porque tiene líneas de pedido relacionadas.";
+            }
+
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task<bool> GuardarAsync()
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "No se pudo guardar el producto. Revise el proveedor, la categoría y los datos obligatorios.");
+                return false;
+            }
         }
 
         private bool ProductExists(short id)

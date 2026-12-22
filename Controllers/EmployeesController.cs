@@ -20,10 +20,26 @@ namespace NorthwindWeb.Controllers
         }
 
         // GET: Employees
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int pagina = 1)
         {
-            var northwindContext = _context.Employees.Include(e => e.ReportsToNavigation);
-            return View(await northwindContext.ToListAsync());
+            var consulta = _context.Employees
+                .Include(e => e.ReportsToNavigation)
+                .OrderBy(e => e.LastName)
+                .ThenBy(e => e.FirstName)
+                .ThenBy(e => e.EmployeeId);
+
+            var total = await consulta.CountAsync();
+            pagina = Paginacion.NormalizarPagina(pagina, total);
+            var empleados = await consulta
+                .Skip((pagina - 1) * Paginacion.TamanoPagina)
+                .Take(Paginacion.TamanoPagina)
+                .ToListAsync();
+
+            Paginacion.Publicar(this, pagina, total);
+            ViewBag.TotalEmpleados = total;
+            ViewBag.ConJefe = await _context.Employees.CountAsync(e => e.ReportsTo != null);
+
+            return View(empleados);
         }
 
         // GET: Employees/Details/5
@@ -46,9 +62,9 @@ namespace NorthwindWeb.Controllers
         }
 
         // GET: Employees/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["ReportsTo"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId");
+            await CargarJefes(null);
             return View();
         }
 
@@ -62,10 +78,12 @@ namespace NorthwindWeb.Controllers
             if (ModelState.IsValid)
             {
                 _context.Add(employee);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await GuardarAsync())
+                {
+                    return RedirectToAction(nameof(Index));
+                }
             }
-            ViewData["ReportsTo"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId", employee.ReportsTo);
+            await CargarJefes(employee.ReportsTo);
             return View(employee);
         }
 
@@ -82,7 +100,7 @@ namespace NorthwindWeb.Controllers
             {
                 return NotFound();
             }
-            ViewData["ReportsTo"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId", employee.ReportsTo);
+            await CargarJefes(employee.ReportsTo);
             return View(employee);
         }
 
@@ -100,10 +118,13 @@ namespace NorthwindWeb.Controllers
 
             if (ModelState.IsValid)
             {
+                _context.Update(employee);
                 try
                 {
-                    _context.Update(employee);
-                    await _context.SaveChangesAsync();
+                    if (await GuardarAsync())
+                    {
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -111,14 +132,11 @@ namespace NorthwindWeb.Controllers
                     {
                         return NotFound();
                     }
-                    else
-                    {
-                        throw;
-                    }
+
+                    throw;
                 }
-                return RedirectToAction(nameof(Index));
             }
-            ViewData["ReportsTo"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId", employee.ReportsTo);
+            await CargarJefes(employee.ReportsTo);
             return View(employee);
         }
 
@@ -152,8 +170,40 @@ namespace NorthwindWeb.Controllers
                 _context.Employees.Remove(employee);
             }
 
-            await _context.SaveChangesAsync();
+            if (!await GuardarAsync())
+            {
+                TempData["ErrorReferencial"] = "No se puede eliminar el empleado porque tiene pedidos, territorios u otros empleados a su cargo.";
+            }
+
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task CargarJefes(short? seleccionado)
+        {
+            var jefes = await _context.Employees
+                .OrderBy(e => e.LastName)
+                .ThenBy(e => e.FirstName)
+                .Select(e => new { e.EmployeeId, Nombre = e.LastName + ", " + e.FirstName })
+                .ToListAsync();
+            ViewData["ReportsTo"] = new SelectList(jefes, "EmployeeId", "Nombre", seleccionado);
+        }
+
+        private async Task<bool> GuardarAsync()
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "No se pudo guardar el empleado. Revise el jefe asignado y los datos obligatorios.");
+                return false;
+            }
         }
 
         private bool EmployeeExists(short id)
